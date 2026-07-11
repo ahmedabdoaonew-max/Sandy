@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>رسالة خاصة</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            margin: 0;
+            overflow: hidden;
+            height: 100vh;
+            background: linear-gradient(to bottom, #d40000, #8b0000, #0a0b10);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: white;
+            user-select: none;
+        }
+
+        /* ---------------- شاشة السؤال الافتتاحية ---------------- */
+        #question-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(to bottom, #ff758c, #ff7eb3);
+            z-index: 20;
+            padding: 20px;
+        }
+
+        #question-screen h1 {
+            font-size: 2.5rem;
+            margin-bottom: 40px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+            text-align: center;
+        }
+
+        .buttons-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 30px;
+            position: relative;
+            min-height: 80px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 35px;
+            font-size: 20px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            transition: transform 0.2s, box-shadow 0.2s;
+            min-width: 120px;
+        }
+
+        #btn-yes {
+            background-color: #ffffff;
+            color: #d40000;
+        }
+        #btn-yes:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        #btn-no {
+            background-color: #ff4d4d;
+            color: white;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        /* ---------------- المحتوى الرئيسي ---------------- */
+        #main-content {
+            display: none;
+            width: 100%;
+            height: 100%;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        /* ========== خلفية النجوم المتحركة ========== */
+        #stars-canvas {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+
+        /* ========== القلوب المتطايرة ========== */
+        .hearts-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10;
+            overflow: hidden;
+        }
+
+        .floating-heart {
+            position: absolute;
+            font-size: 30px;
+            animation: floatHeart linear forwards;
+            pointer-events: none;
+            opacity: 0;
+        }
+
+        @keyframes floatHeart {
+            0% {
+                opacity: 0;
+                transform: translateY(0) scale(0.5) rotate(0deg);
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-800px) scale(1.5) rotate(720deg);
+            }
+        }
+
+        /* القمر وتأثيراته */
+        .moon-container {
+            position: absolute;
+            top: 40px;
+            right: 60px;
+            z-index: 6;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .moon {
+            width: 100px;
+            height: 100px;
+            background-color: #fffbdf;
+            border-radius: 50%;
+            box-shadow: 0 0 50px #fffbdf;
+            cursor: pointer;
+            background-size: cover;
+            background-position: center;
+            transition: all 0.4s ease;
+        }
+
+        .arrow {
+            color: #ffffff;
+            font-size: 60px;
+            animation: bounceLeft 1.5s infinite;
+            text-shadow: 0 0 15px rgba(255, 255, 255, 0.9);
+            cursor: default;
+        }
+
+        @keyframes bounceLeft {
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+            50% {
+                transform: translateX(-20px);
+            }
+        }
+
+        /* الحاوية والظرف */
+        .container {
+            position: relative;
+            z-index: 2;
+            cursor: pointer;
+        }
+        .envelope {
+            position: relative;
+            width: 320px;
+            height: 220px;
+            background: #ff6b81;
+            border-radius: 0 0 10px 10px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            transition: transform 0.3s ease;
+        }
+        .envelope:hover {
+            transform: scale(1.02);
+        }
+
+        .envelope::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            border-top: 110px solid transparent;
+            border-right: 160px solid #ff4757;
+            border-bottom: 110px solid #ff4757;
+            border-left: 160px solid #ff4757;
+            border-radius: 0 0 10px 10px;
+            z-index: 3;
+        }
+        .flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            border-top: 110px solid #ff7f50;
+            border-right: 160px solid transparent;
+            border-left: 160px solid transparent;
+            transform-origin: top;
+            transition: transform 0.5s ease-in-out;
+            z-index: 4;
+        }
+        .heart-icon {
+            position: absolute;
+            top: 90px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #d40000;
+            font-size: 45px;
+            z-index: 5;
+            transition: opacity 0.3s;
+        }
+
+        .letter {
+            position: absolute;
+            bottom: 0;
+            left: 5%;
+            width: 90%;
+            height: 190px;
+            background: #fff;
+            border-radius: 10px;
+            z-index: 2;
+            transition: transform 0.8s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 15px;
+            box-sizing: border-box;
+            color: #333;
+        }
+        .letter h2 {
+            color: #d40000;
+            margin: 0 0 10px 0;
+            font-size: 24px;
+        }
+        .letter p {
+            margin: 0;
+            font-size: 16px;
+            line-height: 1.8;
+        }
+        .letter .signature {
+            margin-top: 15px;
+            font-weight: bold;
+            color: #ff4757;
+        }
+
+        .container.open .flap {
+            transform: rotateX(180deg);
+            z-index: 1;
+        }
+        .container.open .heart-icon {
+            opacity: 0;
+        }
+        .container.open .letter {
+            transform: translateY(-130px);
+            z-index: 5;
+        }
+
+        /* تحسين للشاشات الصغيرة */
+        @media (max-width: 600px) {
+            #question-screen h1 {
+                font-size: 1.8rem;
+            }
+            button {
+                padding: 10px 20px;
+                font-size: 16px;
+                min-width: 90px;
+            }
+            .buttons-container {
+                gap: 15px;
+            }
+            .envelope {
+                width: 250px;
+                height: 180px;
+            }
+            .envelope::before {
+                border-top: 90px solid transparent;
+                border-right: 125px solid #ff4757;
+                border-bottom: 90px solid #ff4757;
+                border-left: 125px solid #ff4757;
+            }
+            .flap {
+                border-top: 90px solid #ff7f50;
+                border-right: 125px solid transparent;
+                border-left: 125px solid transparent;
+            }
+            .letter {
+                height: 150px;
+            }
+            .letter h2 {
+                font-size: 18px;
+            }
+            .letter p {
+                font-size: 14px;
+            }
+            .moon {
+                width: 60px;
+                height: 60px;
+            }
+            .arrow {
+                font-size: 40px;
+            }
+            .moon-container {
+                top: 20px;
+                right: 20px;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- موسيقى الخلفية -->
+    <audio id="bg-music" loop>
+        <source src="https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- شاشة السؤال -->
+    <div id="question-screen">
+        <h1>هل تريدين رؤية الرسالة؟ </h1>
+        <div class="buttons-container">
+            <button id="btn-yes">نعم بالتأكيد</button>
+            <button id="btn-no">لا</button>
+        </div>
+    </div>
+
+    <!-- المحتوى الرئيسي -->
+    <div id="main-content">
+        <!-- خلفية النجوم -->
+        <canvas id="stars-canvas"></canvas>
+
+        <!-- القلوب المتطايرة -->
+        <div class="hearts-container" id="hearts-container"></div>
+
+        <div class="moon-container">
+            <div class="arrow">←</div>
+            <div class="moon" id="moon-element"></div>
+        </div>
+
+        <div class="container" id="mail-box">
+            <div class="envelope">
+                <div class="flap"></div>
+                <div class="heart-icon">♥</div>
+                <div class="letter">
+                    <h2>رسالة خاصة</h2>
+                    <p>
+                     مش عايزك تزعلي مني مكنش قصدي بس انت لسانك طويل شويه بس حاسس انه ملحق حلو عشان كان سبب اني اعرفك و<br>
+                        شكراً لأنكِ موجودة. 💕
+                        </br>
+                    </p>
+                    <p class="signature">أحمد</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. شاشة البداية وهروب زر "لا" ---
+        const btnYes = document.getElementById('btn-yes');
+        const btnNo = document.getElementById('btn-no');
+        const questionScreen = document.getElementById('question-screen');
+        const mainContent = document.getElementById('main-content');
+        const bgMusic = document.getElementById('bg-music');
+
+        let noClickCount = 0;
+
+        function moveButton() {
+            const container = document.querySelector('.buttons-container');
+            const containerRect = container.getBoundingClientRect();
+
+            const btnWidth = btnNo.offsetWidth || 100;
+            const btnHeight = btnNo.offsetHeight || 50;
+
+            const maxX = containerRect.width - btnWidth - 20;
+            const maxY = containerRect.height - btnHeight - 20;
+
+            if (maxX < 20 || maxY < 20) {
+                container.style.minHeight = '150px';
+                container.style.minWidth = '300px';
+                setTimeout(() => moveButton(), 10);
+                return;
+            }
+
+            const randomX = Math.floor(Math.random() * maxX);
+            const randomY = Math.floor(Math.random() * maxY);
+
+            btnNo.style.position = 'absolute';
+            btnNo.style.left = randomX + 'px';
+            btnNo.style.top = randomY + 'px';
+            btnNo.style.right = 'auto';
+            btnNo.style.bottom = 'auto';
+
+            noClickCount++;
+            if (noClickCount > 3) {
+                const messages = ['لا!', 'أكيد؟', 'بجد؟', 'ليه؟', 'ترا قلبي يوجعني 😢', 'لاااا'];
+                btnNo.textContent = messages[noClickCount % messages.length];
+            }
+        }
+
+        window.addEventListener('load', () => {
+            setTimeout(moveButton, 100);
+        });
+
+        btnNo.addEventListener('mouseover', moveButton);
+        btnNo.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            moveButton();
+        });
+
+        // --- 2. عند الضغط على "نعم" ---
+        btnYes.addEventListener('click', () => {
+            questionScreen.style.display = 'none';
+            mainContent.style.display = 'flex';
+            bgMusic.play().catch(() => console.log('موسيقى متوقفة مؤقتاً'));
+            initStars(); // تشغيل النجوم
+            startHearts(); // تشغيل القلوب
+        });
+
+        // --- 3. فتح الظرف مع إطلاق قلوب ---
+        const mailBox = document.getElementById('mail-box');
+        let heartsInterval = null;
+
+        mailBox.addEventListener('click', () => {
+            mailBox.classList.toggle('open');
+
+            // إذا تم فتح الظرف، نطلق قلوباً إضافية
+            if (mailBox.classList.contains('open')) {
+                // إطلاق موجة كبيرة من القلوب
+                for (let i = 0; i < 30; i++) {
+                    setTimeout(() => createHeart(), i * 100);
+                }
+                // تشغيل القلوب بشكل مستمر
+                if (!heartsInterval) {
+                    heartsInterval = setInterval(() => {
+                        if (Math.random() > 0.7) {
+                            createHeart();
+                        }
+                    }, 200);
+                }
+            } else {
+                // إيقاف القلوب عند إغلاق الظرف
+                if (heartsInterval) {
+                    clearInterval(heartsInterval);
+                    heartsInterval = null;
+                }
+            }
+        });
+
+        // --- 4. القلوب المتطايرة ---
+        function createHeart() {
+            const container = document.getElementById('hearts-container');
+            const heart = document.createElement('div');
+            heart.className = 'floating-heart';
+
+            // قلوب بألوان مختلفة
+            const hearts = ['❤️', '💕', '💗', '💖', '♥️', '💝'];
+            heart.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+
+            // حجم عشوائي
+            const size = Math.random() * 30 + 20;
+            heart.style.fontSize = size + 'px';
+
+            // موقع عشوائي
+            heart.style.left = Math.random() * 100 + '%';
+            heart.style.bottom = '-50px';
+
+            // سرعة عشوائية
+            const duration = Math.random() * 3 + 2;
+            heart.style.animationDuration = duration + 's';
+
+            // تأخير عشوائي
+            heart.style.animationDelay = Math.random() * 0.5 + 's';
+
+            container.appendChild(heart);
+
+            // حذف القلب بعد انتهاء الحركة
+            setTimeout(() => {
+                heart.remove();
+            }, duration * 1000 + 1000);
+        }
+
+        function startHearts() {
+            // إطلاق قلوب بشكل مستمر
+            setInterval(() => {
+                if (Math.random() > 0.5) {
+                    createHeart();
+                }
+            }, 300);
+
+            // إطلاق موجة أولى
+            for (let i = 0; i < 20; i++) {
+                setTimeout(() => createHeart(), i * 150);
+            }
+        }
+
+        // --- 5. خلفية النجوم المتحركة (Canvas) ---
+        function initStars() {
+            const canvas = document.getElementById('stars-canvas');
+            const ctx = canvas.getContext('2d');
+
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const stars = [];
+            const numStars = 200;
+
+            // إنشاء النجوم
+            for (let i = 0; i < numStars; i++) {
+                stars.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    radius: Math.random() * 2 + 0.5,
+                    speed: Math.random() * 0.5 + 0.1,
+                    opacity: Math.random()
+                });
+            }
+
+            // رسم النجوم
+            function drawStars() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                stars.forEach(star => {
+                    // تحديث الموقع (حركة بطيئة)
+                    star.y -= star.speed * 0.3;
+                    star.opacity += (Math.random() - 0.5) * 0.02;
+
+                    // إعادة تعيين النجوم التي تخرج من الشاشة
+                    if (star.y < 0) {
+                        star.y = canvas.height;
+                        star.x = Math.random() * canvas.width;
+                    }
+
+                    // تحديد الشفافية
+                    star.opacity = Math.max(0.1, Math.min(1, star.opacity));
+
+                    // رسم النجم
+                    ctx.beginPath();
+                    ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(255, 255, 255, ${star.opacity})`;
+
+                    // إضافة توهج للنجوم الكبيرة
+                    if (star.radius > 1.5) {
+                        ctx.shadowBlur = 10;
+                        ctx.shadowColor = 'rgba(255, 255, 255, 0.5)';
+                    }
+
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+                });
+
+                requestAnimationFrame(drawStars);
+            }
+
+            drawStars();
+
+            // تحديث حجم الكانفاس عند تغيير حجم النافذة
+            window.addEventListener('resize', () => {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            });
+        }
+
+        // --- 6. تغيير القمر ---
+        const moon = document.getElementById('moon-element');
+        let clickCount = 0;
+
+        const images = [
+            'https://i.postimg.cc/1XG8CJ6s/8cf9ca60fa9280ef7ed507679dcba2fd-(1).png',
+            'https://i.postimg.cc/Y0zSfjKj/a55acd730a0434d7f145c73ad30cb0d2-(1).png',
+            'https://i.postimg.cc/kGsnRZKq/05e573b86c72666ab1a21f895c32cbd5-(1).png'
+        ];
+
+        moon.addEventListener('click', () => {
+            clickCount++;
+            if (clickCount > 3) clickCount = 0;
+
+            if (clickCount === 0) {
+                moon.style.backgroundImage = 'none';
+                moon.style.backgroundColor = '#fffbdf';
+                moon.style.boxShadow = '0 0 50px #fffbdf';
+            } else {
+                moon.style.backgroundImage = `url('${images[clickCount - 1]}')`;
+                moon.style.backgroundColor = 'transparent';
+                moon.style.boxShadow = '0 0 20px rgba(255,255,255,0.5)';
+            }
+        });
+    </script>
+</body>
+</html>
